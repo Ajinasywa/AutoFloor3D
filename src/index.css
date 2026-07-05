@@ -1,0 +1,213 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-surface-900: #0a0e17;
+  --color-surface-800: #111827;
+  --color-surface-700: #1a2332;
+  --color-surface-600: #243044;
+  --color-accent: #38bdf8;
+  --color-accent-dim: #0ea5e9;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-surface-900);
+  color: #e2e8f0;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border: none;
+  margin: 0;
+}
+
+/* Layout fallback jika utility Tailwind gagal dimuat */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  height: 100%;
+}
+
+.app-main {
+  display: grid;
+  grid-template-columns: 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (min-width: 1024px) {
+  .app-main {
+    grid-template-columns: 420px minmax(0, 1fr);
+  }
+}
+
+.app-aside {
+  border-bottom: 1px solid var(--color-surface-600);
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+  .app-aside {
+    border-bottom: none;
+    border-right: 1px solid var(--color-surface-600);
+  }
+}
+
+.app-viewport-panel {
+  position: relative;
+  min-height: 55vh;
+  height: 100%;
+  padding: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .app-viewport-panel {
+    min-height: 0;
+    padding: 1.5rem;
+  }
+}
+
+.viewport-3d-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+}
+
+.viewport-3d-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+}
+
+input[type='file'].sr-only-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-surface-600);
+  outline: none;
+  width: 100%;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+  cursor: pointer;
+}
+
+@keyframes scan-line {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes morph-cube {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+  100% {
+    transform: rotateX(360deg) rotateY(360deg);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-morph-cube {
+  animation: morph-cube 4s linear infinite;
+  transform-style: preserve-3d;
+}
+
+/* Placing mode overlay */
+@keyframes placing-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes placing-fade-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.placing-overlay {
+  /* base */
+}
+
+.placing-hint-show {
+  animation: placing-fade-in 0.3s ease-out forwards;
+}
+
+.placing-hint-hide {
+  animation: placing-fade-out 0.4s ease-in forwards;
+}

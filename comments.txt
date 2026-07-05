@@ -1,0 +1,131 @@
+src/App.jsx:14:// Komponen utama yang mengatur tampilan (UI) dan alur kerja aplikasi AutoFloor3D
+src/App.jsx:17:const [wallHeight, setWallHeight] = useState(DEFAULT_WALL_HEIGHT) // State global: Tinggi dinding
+src/App.jsx:18:const [wallThickness, setWallThickness] = useState(DEFAULT_WALL_THICKNESS) // State global: Tebal dinding
+src/App.jsx:19:const [cameraMode, setCameraMode] = useState('orbit') // State global: Mode kamera UI
+src/App.jsx:22:floorPlanData, // Data hasil deteksi gambar
+src/App.jsx:23:isProcessing, // Status flag loading berjalan
+src/App.jsx:24:processingStage, // Tahap pemrosesan saat ini
+src/App.jsx:25:processingProgress, // Angka progres loading (%)
+src/App.jsx:26:error, // Status error jika gagal
+src/App.jsx:30:} = useFloorPlanProcessor() // Hook manajemen siklus hidup gambar
+src/App.jsx:47:/* contoh opsional */
+src/components/Loading/InitialLoadingScreen.jsx:21:currentProgress += Math.random() * 4 + 1; // Tambahkan progres
+src/components/Loading/InitialLoadingScreen.jsx:53:{/* Latar Belakang Grid Blueprint */}
+src/components/Loading/InitialLoadingScreen.jsx:63:{/* Grid halus Blueprint tambahan */}
+src/components/Loading/InitialLoadingScreen.jsx:75:{/* Area Logo/Ikon */}
+src/components/Loading/InitialLoadingScreen.jsx:91:{/* Ikon mengambang dekoratif */}
+src/components/Loading/InitialLoadingScreen.jsx:100:{/* Tipografi */}
+src/components/Loading/InitialLoadingScreen.jsx:110:{/* Area Bilah Progres */}
+src/components/Scene3D/Scene3DViewport.jsx:20:// Saat pengguna mengklik lantai dalam mode penempatan, transisi otomatis ke FPS
+src/components/Scene3D/Scene3DViewport.jsx:49:// Batalkan mode penempatan, kembali ke orbit
+src/components/Scene3D/Scene3DViewport.jsx:52:// Masuk ke mode penempatan
+src/components/Scene3D/Scene3DViewport.jsx:83:{/* Hamparan mode penempatan */}
+src/hooks/useFloorPlanProcessor.js:5:// Hook kustom untuk memproses gambar denah dan memantau progresnya secara otomatis
+src/hooks/useFloorPlanProcessor.js:7:const [floorPlanData, setFloorPlanData] = useState(null) // Data koordinat deteksi denah
+src/hooks/useFloorPlanProcessor.js:8:const [isProcessing, setIsProcessing] = useState(false) // Status proses deteksi
+src/hooks/useFloorPlanProcessor.js:9:const [processingStage, setProcessingStage] = useState(null) // Label progres
+src/hooks/useFloorPlanProcessor.js:10:const [processingProgress, setProcessingProgress] = useState(0) // Angka progres 0-100
+src/hooks/useFloorPlanProcessor.js:11:const [error, setError] = useState(null) // Penyimpan pesan error
+src/lib/imageProcessing/detectionCore.js:5:/**
+src/lib/imageProcessing/detectionCore.js:16:*/
+src/lib/imageProcessing/detectionCore.js:18:const binary = buildBinary(data, width, height) // Mengubah gambar menjadi hitam-putih (masker biner) dengan threshold adaptif
+src/lib/imageProcessing/detectionCore.js:20:// Drop text labels / dimension numbers so they don't become fake walls.
+src/lib/imageProcessing/detectionCore.js:21:const cleaned = removeTextComponents(binary, width, height) // Menghapus teks/label ruangan agar tidak dianggap dinding
+src/lib/imageProcessing/detectionCore.js:23:// Bridge small gaps so broken lines reconnect before we trace runs.
+src/lib/imageProcessing/detectionCore.js:24:const closed = morphClose(cleaned, width, height, 2) // Menutup celah kecil pada garis denah yang terputus
+src/lib/imageProcessing/detectionCore.js:26:// Adaptive minimum run length: scales with image size, never too large.
+src/lib/imageProcessing/detectionCore.js:28:// How many consecutive light pixels we tolerate inside a single run.
+src/lib/imageProcessing/detectionCore.js:32:extractRuns(closed, width, height, 'h', minRun, gapTolerance, rawSegments) // Mengekstraksi garis horizontal & vertikal dari pixel gelap
+src/lib/imageProcessing/detectionCore.js:37:// Merge collinear fragments, then snap endpoints and join corners so the
+src/lib/imageProcessing/detectionCore.js:38:// resulting 3D building is continuous instead of full of gaps.
+src/lib/imageProcessing/detectionCore.js:40:let merged = mergeCollinearSegments(trimmed, snapDist, 9 * DEG) // Menggabungkan potongan garis sejajar menjadi dinding utuh
+src/lib/imageProcessing/detectionCore.js:41:merged = snapEndpoints(merged, snapDist) // Menyambungkan ujung dinding
+src/lib/imageProcessing/detectionCore.js:42:merged = joinCorners(merged, snapDist) // Menyambungkan sudut agar tidak berlubang
+src/lib/imageProcessing/detectionCore.js:45:// Use the CLEANED (pre-morphclose) binary for door detection so that
+src/lib/imageProcessing/detectionCore.js:46:// real door gaps aren't bridged by the dilate/erode step.
+src/lib/imageProcessing/detectionCore.js:47:const doorsFromGaps = findCanvasGaps(merged, cleaned, width, height, 'door') // Mendeteksi pintu/jendela berdasarkan celah pada dinding
+src/lib/imageProcessing/detectionCore.js:48:// Also detect doors as gaps BETWEEN two separate collinear wall segments
+src/lib/imageProcessing/detectionCore.js:49:// (when a door opening splits a wall line into two separate segments,
+src/lib/imageProcessing/detectionCore.js:50:// findCanvasGaps won't find the gap because it's between segments, not within one)
+src/lib/imageProcessing/detectionCore.js:62:/* ----------------------------- binary mask ------------------------------ */
+src/lib/imageProcessing/detectionCore.js:67:// First pass: compute average luminance for an adaptive threshold so we
+src/lib/imageProcessing/detectionCore.js:68:// are robust to scans that aren't pure black-on-white.
+src/lib/imageProcessing/detectionCore.js:76:// Threshold a bit below the mean; clamp to a sensible band.
+src/lib/imageProcessing/detectionCore.js:87:/* --------------------------- text removal ------------------------------- */
+src/lib/imageProcessing/detectionCore.js:89:/**
+src/lib/imageProcessing/detectionCore.js:97:*/
+src/lib/imageProcessing/detectionCore.js:99:const out = new Uint8Array(binary) // copy; we clear text pixels from this
+src/lib/imageProcessing/detectionCore.js:103:// A wall must be at least this long along one axis to be kept.
+src/lib/imageProcessing/detectionCore.js:105:// Glyphs are rarely bigger than this in their largest dimension.
+src/lib/imageProcessing/detectionCore.js:107:// Ignore microscopic noise specks entirely.
+src/lib/imageProcessing/detectionCore.js:113:// Flood fill (8-connected) collecting this component's pixels + bounds.
+src/lib/imageProcessing/detectionCore.js:157:// Heuristics to distinguish walls from text glyphs:
+src/lib/imageProcessing/detectionCore.js:158://  - Walls are long along at least one axis (large extent), OR
+src/lib/imageProcessing/detectionCore.js:159://  - elongated / thin (high aspect ratio) even if short — e.g. a broken
+src/lib/imageProcessing/detectionCore.js:160://    wall fragment. Keep these.
+src/lib/imageProcessing/detectionCore.js:161://  - Text glyphs are small AND compact (low aspect, low extent). Erase.
+src/lib/imageProcessing/detectionCore.js:223:/** Morphological close = dilate then erode. Bridges small gaps in lines. */
+src/lib/imageProcessing/detectionCore.js:229:/* ------------------------- run / segment extraction --------------------- */
+src/lib/imageProcessing/detectionCore.js:231:/**
+src/lib/imageProcessing/detectionCore.js:234:*/
+src/lib/imageProcessing/detectionCore.js:273:/* --------------------------- segment helpers ---------------------------- */
+src/lib/imageProcessing/detectionCore.js:275:// Membatasi jumlah segmen dinding agar performa rekonstruksi 3D tetap terjaga
+src/lib/imageProcessing/detectionCore.js:287:/* ------------------------- door / window gaps --------------------------- */
+src/lib/imageProcessing/detectionCore.js:292:// Adaptive thresholds based on image size
+src/lib/imageProcessing/detectionCore.js:300:// How many pixels perpendicular to the wall to sample (band half-width)
+src/lib/imageProcessing/detectionCore.js:310:// Sample at ~1px resolution along the wall
+src/lib/imageProcessing/detectionCore.js:312:// Normal direction (perpendicular to wall)
+src/lib/imageProcessing/detectionCore.js:317:// Minimum distance from wall endpoints to avoid false gaps at corners
+src/lib/imageProcessing/detectionCore.js:325:// Sample a band of pixels across the wall width for robustness
+src/lib/imageProcessing/detectionCore.js:336:// Consider this position "dark" (wall) if enough of the band is dark
+src/lib/imageProcessing/detectionCore.js:346:// Only accept gaps that aren't right at the wall endpoints (corners)
+src/lib/imageProcessing/detectionCore.js:362:// Handle trailing gap (door at the end of a wall, before a corner)
+src/lib/imageProcessing/detectionCore.js:381:/* --------------------------- collinear merge ---------------------------- */
+src/lib/imageProcessing/detectionCore.js:406:// Perpendicular distance of b's endpoints from the (infinite) line of a.
+src/lib/imageProcessing/detectionCore.js:411:// Only merge if the segments overlap or are close end-to-end, so we
+src/lib/imageProcessing/detectionCore.js:412:// don't fuse two distinct parallel walls into one.
+src/lib/imageProcessing/detectionCore.js:445:/** True when projection ranges of the two segments overlap or nearly touch. */
+src/lib/imageProcessing/detectionCore.js:457:/* ----------------------- endpoint & corner snapping --------------------- */
+src/lib/imageProcessing/detectionCore.js:459:/**
+src/lib/imageProcessing/detectionCore.js:462:*/
+src/lib/imageProcessing/detectionCore.js:470:// Cluster endpoints that are within snapDist of each other.
+src/lib/imageProcessing/detectionCore.js:504:/**
+src/lib/imageProcessing/detectionCore.js:507:*/
+src/lib/imageProcessing/detectionCore.js:541:/* ------------------------------- geometry ------------------------------- */
+src/lib/imageProcessing/detectionCore.js:585:/**
+src/lib/imageProcessing/detectionCore.js:592:*/
+src/lib/imageProcessing/detectionCore.js:599:// Max perpendicular distance for two segments to be considered the same wall
+src/lib/imageProcessing/detectionCore.js:610:// Check if segments are roughly parallel
+src/lib/imageProcessing/detectionCore.js:614:// Check perpendicular distance — both endpoints of b must be close to line of a
+src/lib/imageProcessing/detectionCore.js:619:// Find the gap between nearest endpoints of the two segments
+src/lib/imageProcessing/detectionCore.js:621:{ ax: a.x2, ay: a.y2, bx: b.x1, by: b.y1 },  // end of a → start of b
+src/lib/imageProcessing/detectionCore.js:622:{ ax: a.x1, ay: a.y1, bx: b.x2, by: b.y2 },  // start of a → end of b
+src/lib/imageProcessing/detectionCore.js:623:{ ax: a.x2, ay: a.y2, bx: b.x2, by: b.y2 },  // end of a → end of b
+src/lib/imageProcessing/detectionCore.js:624:{ ax: a.x1, ay: a.y1, bx: b.x1, by: b.y1 },  // start of a → start of b
+src/lib/imageProcessing/detectionCore.js:630:// Check that the gap doesn't overlap with either segment's body
+src/lib/imageProcessing/detectionCore.js:631:// (project the gap midpoint onto both segments; it should be outside [0,1])
+src/lib/imageProcessing/detectionCore.js:635:// Use the angle of the longer segment for the door orientation
+src/lib/imageProcessing/detectionCore.js:644:break // one door per segment pair
+src/lib/imageProcessing/floorPlanDetector.js:16:export function loadImageSource(source) { // Memuat gambar dari file/URL ke elemen Image HTML
+src/lib/imageProcessing/floorPlanDetector.js:44:function resizeImageToCanvas(image, maxDim) { // Mengubah ukuran gambar agar pemrosesan lebih cepat
+src/lib/imageProcessing/floorPlanDetector.js:59:function detectInWorker(pixels, width, height) { // Eksekusi deteksi di Web Worker agar UI tidak freeze
+src/lib/imageProcessing/floorPlanDetector.js:83:// Menggambar hasil deteksi dinding, pintu, dan jendela ke atas gambar asli untuk preview
+src/lib/imageProcessing/floorPlanDetector.js:115:/**
+src/lib/imageProcessing/floorPlanDetector.js:118:*/
+src/lib/imageProcessing/samplePreset.js:1:/**
+src/lib/imageProcessing/samplePreset.js:4:*/
+src/lib/three/buildFloorPlan3D.js:9:/**
+src/lib/three/buildFloorPlan3D.js:11:*/
+src/lib/three/sceneManager.js:9:/**
+src/lib/three/sceneManager.js:11:*/
+src/lib/three/sceneManager.js:31:/**
+src/lib/three/sceneManager.js:33:*/
+src/lib/three/sceneManager.js:41:// Redaman lebih cepat sehingga berhenti terasa responsif
+src/lib/three/sceneManager.js:65:// Animasi denyut lembut
+src/utils/constants.js:28:/**
+src/utils/constants.js:33:*/
+src/utils/constants.js:36:/** OpenCV ~8MB & memblokir main thread — nonaktifkan default */
+src/utils/fileValidation.js:12:/** MIME tambahan yang sering dikirim browser/OS untuk JPEG */
+src/utils/fileValidation.js:15:/**
+src/utils/fileValidation.js:18:*/
+src/workers/floorPlan.worker.js:3:// Listener utama worker yang menerima data pixel dan menjalankan deteksi fitur
